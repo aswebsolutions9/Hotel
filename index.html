@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AS Elite Resort | Luxury Stay. Timeless Memories.</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Montserrat:wght@200;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ocean-blue: #0077be;
+            --deep-navy: #001f3f;
+            --ivory: #fdfcfb;
+            --beige: #d4b996;
+            --gold: #c5a059;
+            --sunset: #ff8c42;
+            --glass: rgba(255, 255, 255, 0.15);
+            --transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            --bg: var(--ivory);
+            --text: var(--deep-navy);
+        }
+
+        [data-theme="dark"] {
+            --bg: #050a0f;
+            --text: #fdfcfb;
+            --glass: rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            transition: background 0.5s ease;
+            cursor: none;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Cormorant Garamond', serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* --- Custom Cursor --- */
+        #cursor {
+            width: 8px; height: 8px; background: var(--gold);
+            border-radius: 50%; position: fixed; pointer-events: none; z-index: 10000;
+        }
+        #cursor-glow {
+            width: 40px; height: 40px; border: 1px solid var(--gold);
+            border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* --- Loader --- */
+        #loader {
+            position: fixed; inset: 0; background: var(--deep-navy);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 11000; transition: opacity 1s ease;
+        }
+        .wave-container {
+            width: 200px; height: 50px; position: relative; overflow: hidden;
+        }
+        .wave {
+            width: 200%; height: 100%; background: var(--gold);
+            position: absolute; left: -50%; top: 40%;
+            border-radius: 40%; animation: waveMove 3s infinite linear;
+            opacity: 0.6;
+        }
+        @keyframes waveMove {
+            from { transform: translateX(0) rotate(0deg); }
+            to { transform: translateX(25%) rotate(360deg); }
+        }
+        .loader-text {
+            color: var(--beige); margin-top: 20px; font-weight: 200; letter-spacing: 5px;
+        }
+
+        /* --- Navbar --- */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 25px 8%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; transition: var(--transition);
+        }
+        nav.scrolled {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            padding: 15px 8%;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .logo { font-size: 1.5rem; font-weight: 600; color: var(--gold); text-decoration: none; }
+        .nav-links { display: flex; gap: 25px; list-style: none; }
+        .nav-links a { 
+            text-decoration: none; color: inherit; font-size: 0.75rem; 
+            font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -5px; left: 0; width: 0;
+            height: 1px; background: var(--gold); transition: 0.3s;
+        }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* --- Buttons --- */
+        .btn {
+            padding: 12px 28px; border-radius: 0; border: 1px solid var(--gold);
+            background: transparent; color: var(--gold); cursor: pointer;
+            text-transform: uppercase; font-size: 0.7rem; font-weight: 600;
+            letter-spacing: 2px; transition: var(--transition);
+            text-decoration: none; display: inline-block;
+        }
+        .btn-gold { background: var(--gold); color: white; }
+        .btn-gold:hover { background: transparent; color: var(--gold); }
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 100vh; width: 100%; position: relative;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; text-align: center; color: white;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.5)),
+                        url('https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&q=80&w=2000');
+            background-size: cover; background-position: center;
+            z-index: -1; transform: scale(1.1);
+        }
+        .hero-content h1 { font-size: 5rem; margin: 20px 0; line-height: 1; }
+        .hero-content p { font-size: 1.1rem; max-width: 600px; margin: 0 auto 30px; font-weight: 200; }
+        .badge {
+            font-size: 0.8rem; letter-spacing: 4px; border-bottom: 1px solid var(--gold);
+            padding-bottom: 5px; display: inline-block;
+        }
+
+        /* --- Floating Booking Card --- */
+        .booking-card {
+            position: absolute; bottom: 50px; width: 80%;
+            background: var(--glass); backdrop-filter: blur(20px);
+            padding: 30px; display: flex; gap: 20px; align-items: flex-end;
+            border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .input-group { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+        .input-group label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px; color: var(--beige); }
+        .input-group input, .input-group select {
+            background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.3);
+            color: white; padding: 10px 0; outline: none;
+        }
+
+        /* --- Room Cards --- */
+        .section { padding: 100px 8%; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+        .room-card {
+            background: var(--bg); border: 1px solid rgba(0,0,0,0.05);
+            overflow: hidden; transition: var(--transition); position: relative;
+        }
+        .room-img-wrapper { height: 400px; overflow: hidden; position: relative; }
+        .room-img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: 1s; }
+        .room-card:hover img { transform: scale(1.1); }
+        .room-info { padding: 30px; }
+        .room-price { font-size: 1.5rem; color: var(--gold); margin-bottom: 10px; }
+
+        /* --- Reveal Animation --- */
+        .reveal { opacity: 0; transform: translateY(50px); transition: 1s all ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- Amenities --- */
+        .amenity-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; text-align: center; }
+        .amenity-item { padding: 30px; border: 1px solid var(--beige); transition: 0.3s; }
+        .amenity-item:hover { background: var(--gold); color: white; }
+
+        /* --- WhatsApp --- */
+        .wa-float {
+            position: fixed; bottom: 30px; right: 30px; background: #25d366;
+            width: 60px; height: 60px; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; color: white;
+            z-index: 1000; box-shadow: 0 10px 20px rgba(0,0,0,0.1); text-decoration: none;
+        }
+
+        /* --- Dark Mode Toggle --- */
+        .theme-toggle { cursor: pointer; border: none; background: none; font-size: 1.2rem; margin-left: 20px; }
+
+        @media (max-width: 992px) {
+            .hero-content h1 { font-size: 3rem; }
+            .booking-card { flex-direction: column; width: 90%; bottom: 20px; }
+            .amenity-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="wave-container">
+            <div class="wave"></div>
+        </div>
+        <div class="loader-text serif">AS ELITE RESORT</div>
+    </div>
+
+    <div id="cursor"></div>
+    <div id="cursor-glow"></div>
+
+    <nav id="navbar">
+        <a href="#" class="logo serif">AS ELITE</a>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#rooms">Rooms</a></li>
+            <li><a href="#amenities">Amenities</a></li>
+            <li><a href="#dining">Dining</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+        </ul>
+        <div style="display: flex; align-items: center;">
+            <a href="#booking" class="btn btn-gold">Book Now</a>
+            <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-bg" id="heroBg"></div>
+        <div class="hero-content">
+            <span class="badge">5-Star Luxury Resort Experience</span>
+            <h1>Escape Into Luxury,<br>Comfort & Peace</h1>
+            <p>Experience the timeless elegance of our oceanfront villas and world-class hospitality in the heart of the Maldives.</p>
+            <div style="display: flex; gap: 20px; justify-content: center;">
+                <a href="#rooms" class="btn">Explore Rooms</a>
+                <a href="#booking" class="btn btn-gold">Reserve Now</a>
+            </div>
+        </div>
+
+        <div class="booking-card">
+            <div class="input-group">
+                <label>Arrival</label>
+                <input type="date" value="2024-05-12">
+            </div>
+            <div class="input-group">
+                <label>Departure</label>
+                <input type="date" value="2024-05-18">
+            </div>
+            <div class="input-group">
+                <label>Guests</label>
+                <select>
+                    <option>2 Adults, 0 Children</option>
+                    <option>2 Adults, 1 Child</option>
+                    <option>4 Adults</option>
+                </select>
+            </div>
+            <button class="btn btn-gold" style="flex: 0.5;">Check Availability</button>
+        </div>
+    </section>
+
+    <section class="section" id="rooms">
+        <div style="text-align: center; margin-bottom: 60px;">
+            <h2 class="reveal active" style="font-size: 3rem;">Exquisite Accommodations</h2>
+            <p class="reveal active">Designed for the most discerning travelers.</p>
+        </div>
+        <div class="grid">
+            <div class="room-card reveal">
+                <div class="room-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&q=80&w=800" alt="Deluxe Room">
+                </div>
+                <div class="room-info">
+                    <span class="room-price serif">$450 / Night</span>
+                    <h3 class="serif">Deluxe Garden Suite</h3>
+                    <p style="font-size: 0.8rem; margin: 15px 0;">Spacious 65sqm suite overlooking the tropical zen gardens.</p>
+                    <a href="#" class="btn btn-gold" style="width: 100%; text-align: center;">Book Room</a>
+                </div>
+            </div>
+            <div class="room-card reveal">
+                <div class="room-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1582719478250-c89cae4df85b?auto=format&fit=crop&q=80&w=800" alt="Ocean Suite">
+                </div>
+                <div class="room-info">
+                    <span class="room-price serif">$850 / Night</span>
+                    <h3 class="serif">Ocean View Villa</h3>
+                    <p style="font-size: 0.8rem; margin: 15px 0;">Direct beach access with a private infinity plunge pool.</p>
+                    <a href="#" class="btn btn-gold" style="width: 100%; text-align: center;">Book Room</a>
+                </div>
+            </div>
+            <div class="room-card reveal">
+                <div class="room-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=800" alt="Presidential">
+                </div>
+                <div class="room-info">
+                    <span class="room-price serif">$1,200 / Night</span>
+                    <h3 class="serif">Presidential Water Villa</h3>
+                    <p style="font-size: 0.8rem; margin: 15px 0;">Built over the crystal clear lagoon with 24/7 butler service.</p>
+                    <a href="#" class="btn btn-gold" style="width: 100%; text-align: center;">Book Room</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="amenities" style="background: var(--deep-navy); color: white;">
+        <div style="text-align: center; margin-bottom: 60px;">
+            <h2 class="serif reveal" style="font-size: 3rem; color: var(--gold);">World Class Amenities</h2>
+        </div>
+        <div class="amenity-grid reveal">
+            <div class="amenity-item">
+                <div style="font-size: 2rem;">🏊‍♂️</div>
+                <p>Infinity Pool</p>
+            </div>
+            <div class="amenity-item">
+                <div style="font-size: 2rem;">🧘‍♀️</div>
+                <p>Luxury Spa</p>
+            </div>
+            <div class="amenity-item">
+                <div style="font-size: 2rem;">🍽️</div>
+                <p>Fine Dining</p>
+            </div>
+            <div class="amenity-item">
+                <div style="font-size: 2rem;">🏋️‍♂️</div>
+                <p>Fitness Club</p>
+            </div>
+            <div class="amenity-item">
+                <div style="font-size: 2rem;">🛥️</div>
+                <p>Private Yacht</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="booking" style="text-align: center;">
+        <div class="reveal" style="max-width: 800px; margin: 0 auto; background: var(--glass); padding: 60px; border: 1px solid var(--beige); backdrop-filter: blur(10px);">
+            <h2 class="serif" style="font-size: 2.5rem; margin-bottom: 30px;">Direct Reservation</h2>
+            <form style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <input type="text" placeholder="Full Name" style="padding: 15px; border: 1px solid var(--beige); background: transparent; color: inherit;">
+                <input type="email" placeholder="Email Address" style="padding: 15px; border: 1px solid var(--beige); background: transparent; color: inherit;">
+                <select style="grid-column: span 2; padding: 15px; border: 1px solid var(--beige); background: transparent; color: inherit;">
+                    <option>Select Room Type</option>
+                    <option>Deluxe Garden Suite</option>
+                    <option>Ocean View Villa</option>
+                </select>
+                <button type="submit" class="btn btn-gold" style="grid-column: span 2; padding: 20px;">Send Inquiry</button>
+            </form>
+        </div>
+    </section>
+
+    <footer style="background: #050a0f; color: white; padding: 80px 8% 40px; border-top: 1px solid var(--gold);">
+        <div class="grid">
+            <div>
+                <h3 class="serif" style="color: var(--gold); margin-bottom: 20px;">AS Elite Resort</h3>
+                <p style="font-size: 0.8rem; line-height: 1.8; opacity: 0.6;">A member of the world's most luxurious hotel collection. Providing timeless hospitality since 1998.</p>
+            </div>
+            <div>
+                <h4 class="serif" style="margin-bottom: 20px;">Quick Links</h4>
+                <ul style="list-style: none; font-size: 0.8rem; line-height: 2;">
+                    <li>Careers</li>
+                    <li>Sustainability</li>
+                    <li>Privacy Policy</li>
+                    <li>Terms of Use</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="serif" style="margin-bottom: 20px;">Contact Us</h4>
+                <p style="font-size: 0.8rem; opacity: 0.6;">Ocean View Dr, North Male Atoll<br>Rep. of Maldives<br>+960 123 4567<br>contact@as-elite.com</p>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 60px; font-size: 0.7rem; opacity: 0.4; letter-spacing: 2px;">
+            © 2026 AS WEB SOLUTIONS. ALL RIGHTS RESERVED.
+        </div>
+    </footer>
+
+    <a href="#" class="wa-float">💬</a>
+
+    <script>
+        // --- Custom Cursor ---
+        const cursor = document.getElementById('cursor');
+        const glow = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            glow.style.left = e.clientX - 16 + 'px';
+            glow.style.top = e.clientY - 16 + 'px';
+        });
+
+        // --- Theme Toggle ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+        }
+
+        // --- Loader ---
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader').style.display = 'none', 1000);
+            }, 2000);
+        });
+
+        // --- Parallax Effect ---
+        window.addEventListener('scroll', () => {
+            const scroll = window.pageYOffset;
+            const heroBg = document.getElementById('heroBg');
+            heroBg.style.transform = `scale(1.1) translateY(${scroll * 0.3}px)`;
+
+            const nav = document.getElementById('navbar');
+            if (scroll > 100) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        // --- Scroll Reveal ---
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+    </script>
+</body>
+</html>
